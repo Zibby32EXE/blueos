@@ -147,6 +147,13 @@ if not manifest then
   printError(parseErr)
   return
 end
+local required = {["startup/blueos.lua"] = true, ["blueos/kernel.lua"] = true}
+for _, path in ipairs(manifest.files) do required[path] = nil end
+if next(required) then
+  printError("Manifest is missing required BlueOS core files")
+  return
+end
+print("Manifest " .. manifest.version .. " (" .. tostring(#manifest.files) .. " files)")
 
 local items = {}
 local totalBytes = 0
