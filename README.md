@@ -9,14 +9,14 @@ BlueOS is a graphical Lua operating system for ComputerCraft: Tweaked advanced c
 - Optional peripherals: monitors, a printer with ink and paper, a speaker, and a wireless, ender, or wired modem
 - Optional installer and Internet updates: the ComputerCraft HTTP API enabled and access to the update feed
 
-## Quick install with the release installer
+## Quick install with the installer
 
-1. Download `installer.lua` from the [BlueOS v1.2.0 release](https://github.com/Zibby32EXE/blueos/releases/tag/v1.2.0).
+1. Download [installer.lua](https://raw.githubusercontent.com/Zibby32EXE/blueos/vibe/blueos-7e5d88/installer.lua) from PR #1.
 2. Copy its contents to `/installer.lua` on the advanced computer. In the computer shell, use `edit installer.lua` and paste the program.
 3. Run `lua installer.lua` and confirm with **y**.
 4. Reboot the computer when installation finishes.
 
-The installer downloads the release manifest, installs the OS under `/blueos`, and places the automatic startup program at `/startup/blueos.lua`. If an older `/startup.lua` exists, it is moved into `/blueos/data` as a backup.
+The installer currently uses the [PR branch manifest](https://raw.githubusercontent.com/Zibby32EXE/blueos/vibe/blueos-7e5d88/blueos-update.json) so installation works before a release is published. It installs the OS under `/blueos` and places the automatic startup program at `/startup/blueos.lua`. If an older `/startup.lua` exists, it is moved into `/blueos/data` as a backup.
 
 ## Manual install
 

@@ -1,4 +1,4 @@
-local FEED = "https://raw.githubusercontent.com/Zibby32EXE/blueos/v1.2.0/blueos-update.json"
+local FEED = "https://raw.githubusercontent.com/Zibby32EXE/blueos/vibe/blueos-7e5d88/blueos-update.json"
 local MAX_MANIFEST_BYTES = 65536
 local MAX_FILE_BYTES = 262144
 local MAX_TOTAL_BYTES = 1048576
