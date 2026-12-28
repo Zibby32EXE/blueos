@@ -1,6 +1,6 @@
 local Updater = {}
 
-Updater.DEFAULT_FEED = "https://raw.githubusercontent.com/Zibby32EXE/blueos/main/blueos-update.json"
+Updater.DEFAULT_FEED = "https://raw.githubusercontent.com/Zibby32EXE/blueos/vibe/blueos-7e5d88/blueos-update.json"
 Updater.MAX_MANIFEST_BYTES = 65536
 Updater.MAX_FILE_BYTES = 262144
 Updater.MAX_TOTAL_BYTES = 1048576

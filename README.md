@@ -57,7 +57,7 @@ Open **Internet Updater** from the application launcher:
 - **Enter**: confirm installation; **Esc** cancels
 - Reboot after the success message to apply the new files
 
-The default feed is the [BlueOS update manifest on GitHub](https://raw.githubusercontent.com/Zibby32EXE/blueos/main/blueos-update.json). Releases should update `blueos-update.json` on `main`.
+During development, the default feed is the [BlueOS PR branch manifest](https://raw.githubusercontent.com/Zibby32EXE/blueos/vibe/blueos-7e5d88/blueos-update.json). Releases should switch this to `blueos-update.json` on `main`.
 
 A manifest contains a semantic version and computer-relative Lua paths:
 
