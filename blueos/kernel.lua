@@ -2,6 +2,7 @@ local ui = dofile("/blueos/ui.lua")
 local peripheralService = dofile("/blueos/peripherals.lua")
 local networkService = dofile("/blueos/network.lua")
 local updaterService = dofile("/blueos/updater.lua")
+local soundService = dofile("/blueos/sound.lua")
 
 local configPath = "/blueos/data/settings.cfg"
 
@@ -13,6 +14,8 @@ local function loadConfig()
     bootChime = true,
     networkNotifications = true,
     networkBeep = true,
+    screensaver = true,
+    soundEffects = true,
     updateUrl = updaterService.DEFAULT_FEED
   }
   if fs.exists(configPath) then
@@ -31,7 +34,7 @@ end
 local function saveConfig(config)
   local ok, file = pcall(fs.open, configPath, "w")
   if not ok or not file then return false end
-  for _, key in ipairs({"mirror", "bootChime", "networkNotifications", "networkBeep"}) do
+  for _, key in ipairs({"mirror", "bootChime", "networkNotifications", "networkBeep", "screensaver", "soundEffects"}) do
     file.write(key .. "=" .. tostring(config[key]) .. "\n")
   end
   file.write("updateUrl=" .. tostring(config.updateUrl or updaterService.DEFAULT_FEED) .. "\n")
@@ -42,7 +45,7 @@ end
 local function showBootScreen()
   local screen = ui.Screen.new({term})
   screen:clear(ui.theme.bg)
-  screen:put(2, 3, "BlueOS 1.2.0", ui.C.cyan, ui.C.black)
+  screen:put(2, 3, "BlueOS 1.3.0", ui.C.cyan, ui.C.black)
   screen:put(2, 4, "Graphical OS for ComputerCraft: Tweaked", ui.C.white, ui.C.black)
   screen:put(2, 6, "Starting display and peripherals...", ui.C.lightGray, ui.C.black)
   screen:present()
@@ -60,7 +63,7 @@ local appList = {}
 local api = {
   ui = ui,
   config = config,
-  version = "1.2.0",
+  version = "1.3.0",
   updater = updaterService,
   networkChannel = networkService.CHANNEL,
   network = network,
@@ -71,9 +74,14 @@ local api = {
   statusUntil = 0
 }
 
+function api.playSound(name)
+  return soundService.play(api, name)
+end
+
 function api.notify(message)
   api.status = tostring(message)
   api.statusUntil = os.time() + 3
+  api.playSound("notify")
 end
 
 function api.playNote(instrument, volume, pitch)
@@ -110,7 +118,7 @@ function api.refreshPeripherals()
 end
 
 local apps = {}
-for _, name in ipairs({"about", "files", "editor", "chat", "printer", "speaker", "paint", "settings", "updater"}) do
+for _, name in ipairs({"about", "files", "editor", "chat", "printer", "speaker", "paint", "settings", "updater", "lua", "server", "turtle"}) do
   local definition = dofile("/blueos/apps/" .. name .. ".lua")
   apps[name] = definition
   table.insert(appList, definition)
@@ -148,14 +156,49 @@ local function drawTopBar()
   end
 end
 
+local idleLimit = 60
+local lastInput = os.time()
+local screensaverActive = false
+local screensaverFrame = 0
+
+local function noteInput()
+  lastInput = os.time()
+  if screensaverActive then
+    screensaverActive = false
+    screensaverFrame = 0
+  end
+end
+
+local function renderScreensaver()
+  screen:clear(ui.theme.bg)
+  screensaverFrame = screensaverFrame + 1
+  local colors = {ui.C.cyan, ui.C.lightBlue, ui.C.purple, ui.C.green}
+  local color = colors[(screensaverFrame % #colors) + 1]
+  local travel = math.max(1, screen.w - 12)
+  local x = 2 + (screensaverFrame * 2) % travel
+  local y = math.max(2, math.floor(screen.h / 2))
+  screen:put(x, y, "BlueOS", color, ui.C.black)
+  local hint = "screensaver"
+  local hintX = math.max(1, math.floor((screen.w - #hint) / 2))
+  screen:put(hintX, y + 1, hint, ui.C.lightGray, ui.C.black)
+  screen:put(hintX, y + 2, string.rep(".", screensaverFrame % 4), ui.C.cyan, ui.C.black)
+end
+
 local clockTimer = os.startTimer(1)
 local ticks = 0
 
 while true do
-  desktop:render()
-  drawTopBar()
+  if screensaverActive then
+    renderScreensaver()
+  else
+    desktop:render()
+    drawTopBar()
+  end
   screen:present()
   local event, p1, p2, p3, p4, p5 = os.pullEvent()
+  if event == "key" or event == "char" or event == "mouse_click" or event == "mouse_drag" or event == "mouse_up" or event == "monitor_touch" then
+    noteInput()
+  end
   if event == "key" then
     desktop:key(p1)
   elseif event == "char" then
@@ -168,6 +211,7 @@ while true do
     desktop:mouse("up", p1, p2, p3)
   elseif event == "modem_message" then
     network:handle(p1, p2, p3, p4, p5)
+    desktop:modemEvent("modem_message", p1, p2, p3, p4, p5)
   elseif event == "http_success" then
     desktop:httpEvent("http_success", p1, p2)
   elseif event == "http_failure" then
@@ -180,6 +224,12 @@ while true do
     desktop:mouse("click", p4 or 1, p2, p3)
   elseif event == "timer" and p1 == clockTimer then
     ticks = ticks + 1
+    if not config.screensaver then
+      screensaverActive = false
+    elseif not screensaverActive and os.time() - lastInput >= idleLimit then
+      screensaverActive = true
+      screensaverFrame = 0
+    end
     if ticks % 30 == 0 then network:send({kind = "hello"}) end
     if api.status and os.time() >= api.statusUntil then api.status = nil end
     clockTimer = os.startTimer(1)

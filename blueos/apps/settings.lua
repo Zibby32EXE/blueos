@@ -2,7 +2,9 @@ local options = {
   {key = "mirror", label = "Mirror desktop to monitors"},
   {key = "bootChime", label = "Play boot chime"},
   {key = "networkNotifications", label = "Show chat notifications"},
-  {key = "networkBeep", label = "Play remote network beeps"}
+  {key = "networkBeep", label = "Play remote network beeps"},
+  {key = "screensaver", label = "Enable idle screensaver"},
+  {key = "soundEffects", label = "Enable interface sound effects"}
 }
 
 local app = {

@@ -8,6 +8,8 @@ local keys = _G.keys or {
   f2 = 60,
   f3 = 61,
   f4 = 62,
+  f5 = 63,
+  f6 = 64,
   up = 200,
   down = 208,
   left = 203,
@@ -247,6 +249,7 @@ function Desktop:open(name, args)
   window.app = definition.create(self.api, args or {}) or {}
   table.insert(self.windows, window)
   self:focus(window.id)
+  if self.api and self.api.playSound then self.api.playSound("open") end
   return window
 end
 
@@ -268,6 +271,7 @@ function Desktop:close(id)
       table.remove(self.windows, index)
       self.focused = #self.windows > 0 and self.windows[#self.windows].id or nil
       self.drag = nil
+      if self.api and self.api.playSound then self.api.playSound("close") end
       return
     end
   end
@@ -328,6 +332,7 @@ function Desktop:key(keyCode)
   if window and window.app.key then
     local ok, handled = pcall(function() return window.app:key(self:context(window), keyCode) end)
     if not ok then
+      if self.api.playSound then self.api.playSound("error") end
       self.api.notify("App error: " .. tostring(handled))
       return true
     end
@@ -360,6 +365,14 @@ function Desktop:httpEvent(event, url, payload, response)
   for _, window in ipairs(self.windows) do
     if window.app.httpEvent then
       window.app:httpEvent(self:context(window), event, url, payload, response)
+    end
+  end
+end
+
+function Desktop:modemEvent(event, side, channel, replyChannel, message, distance)
+  for _, window in ipairs(self.windows) do
+    if window.app.modemEvent then
+      window.app:modemEvent(self:context(window), event, side, channel, replyChannel, message, distance)
     end
   end
 end
