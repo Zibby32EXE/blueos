@@ -42,7 +42,7 @@ end
 local function showBootScreen()
   local screen = ui.Screen.new({term})
   screen:clear(ui.theme.bg)
-  screen:put(2, 3, "BlueOS 1.1.0", ui.C.cyan, ui.C.black)
+  screen:put(2, 3, "BlueOS 1.2.0", ui.C.cyan, ui.C.black)
   screen:put(2, 4, "Graphical OS for ComputerCraft: Tweaked", ui.C.white, ui.C.black)
   screen:put(2, 6, "Starting display and peripherals...", ui.C.lightGray, ui.C.black)
   screen:present()
@@ -60,7 +60,7 @@ local appList = {}
 local api = {
   ui = ui,
   config = config,
-  version = "1.1.0",
+  version = "1.2.0",
   updater = updaterService,
   networkChannel = networkService.CHANNEL,
   network = network,

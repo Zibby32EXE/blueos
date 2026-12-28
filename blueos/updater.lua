@@ -109,6 +109,14 @@ function Updater.readResponse(response, maxBytes)
   return body
 end
 
+local function retireLegacyStartup()
+  if not fs.exists("/startup.lua") then return true end
+  if not ensureDirectory("/blueos/data") then return false end
+  local backup = "/blueos/data/startup-backup-" .. tostring(os.time()) .. ".lua"
+  local ok = pcall(fs.move, "/startup.lua", backup)
+  return ok and not fs.exists("/startup.lua")
+end
+
 function Updater.install(items)
   local originals = {}
   for _, item in ipairs(items) do
@@ -136,6 +144,7 @@ function Updater.install(items)
       return nil, "Could not write " .. target .. "; rollback attempted"
     end
   end
+  if not retireLegacyStartup() then return nil, "Update installed, but the old /startup.lua could not be moved" end
   return true, #items
 end
 
