@@ -1,6 +1,6 @@
 # BlueOS
 
-BlueOS is a graphical Lua operating system for ComputerCraft: Tweaked advanced computers on Minecraft 1.21.1 / NeoForge. It provides a windowed desktop, monitor mirroring, advanced editing, a Lua console, a file browser, paint pad, printer, speaker studio, BlueNet chat and server discovery, turtle control, settings, an idle screensaver, interface sound effects, and HTTP(S) updates.
+BlueOS is a graphical Lua operating system for ComputerCraft: Tweaked advanced computers on Minecraft 1.21.1 / NeoForge. It provides a startup logo, safe program shutdown, a windowed desktop, monitor mirroring, advanced editing, a Lua console, a file browser, paint pad, printer, speaker studio, BlueNet chat and server discovery, turtle control, settings, an idle screensaver, interface sound effects, and HTTP(S) updates.
 
 ## Requirements
 
@@ -50,6 +50,15 @@ The README, update manifest, installer, turtle agent, and Git metadata are not n
 - **Lua Console**: evaluate Lua expressions and statements; **Enter** runs, **Up/Down** recalls history, and **F3** clears output. Programs that yield for events are not supported.
 - **BlueNet Server**: host discovery on modem channel **7728**; **F2** sends a discovery ping. This is a BlueNet service, not an HTTP server.
 - **Turtle Control**: discover and control turtle agents on modem channel **7729**. **F4** cycles the target, arrows move or turn, **F2** digs, and **F3** places.
+- **Shutdown**: confirm powering off the computer.
+
+## Startup and shutdown
+
+The computer displays the BlueOS ASCII logo during startup. Open **Shutdown** from the application launcher and press **Enter** to confirm. BlueOS then displays:
+
+> You can safely turn off your PC, rig or other stuff.
+
+The message remains visible for three seconds before `os.shutdown()` powers off the computer. **Esc** cancels shutdown.
 
 ## Turtle agent
 

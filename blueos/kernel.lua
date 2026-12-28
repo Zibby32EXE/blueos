@@ -3,6 +3,7 @@ local peripheralService = dofile("/blueos/peripherals.lua")
 local networkService = dofile("/blueos/network.lua")
 local updaterService = dofile("/blueos/updater.lua")
 local soundService = dofile("/blueos/sound.lua")
+local logoService = dofile("/blueos/logo.lua")
 
 local configPath = "/blueos/data/settings.cfg"
 
@@ -45,9 +46,7 @@ end
 local function showBootScreen()
   local screen = ui.Screen.new({term})
   screen:clear(ui.theme.bg)
-  screen:put(2, 3, "BlueOS 1.3.0", ui.C.cyan, ui.C.black)
-  screen:put(2, 4, "Graphical OS for ComputerCraft: Tweaked", ui.C.white, ui.C.black)
-  screen:put(2, 6, "Starting display and peripherals...", ui.C.lightGray, ui.C.black)
+  logoService.draw(screen, "1.4.0", ui.C)
   screen:present()
   os.sleep(1)
 end
@@ -63,7 +62,7 @@ local appList = {}
 local api = {
   ui = ui,
   config = config,
-  version = "1.3.0",
+  version = "1.4.0",
   updater = updaterService,
   networkChannel = networkService.CHANNEL,
   network = network,
@@ -118,7 +117,7 @@ function api.refreshPeripherals()
 end
 
 local apps = {}
-for _, name in ipairs({"about", "files", "editor", "chat", "printer", "speaker", "paint", "settings", "updater", "lua", "server", "turtle"}) do
+for _, name in ipairs({"about", "files", "editor", "chat", "printer", "speaker", "paint", "settings", "updater", "lua", "server", "turtle", "shutdown"}) do
   local definition = dofile("/blueos/apps/" .. name .. ".lua")
   apps[name] = definition
   table.insert(appList, definition)
