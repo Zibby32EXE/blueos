@@ -18,7 +18,7 @@ function app:render(context)
   local width, height = context.screen.w, context.screen.h
   local label = os.getComputerLabel() or "unlabeled"
   local lines = {
-    "BlueOS 1.0.0",
+    ("BlueOS %s"):format(context.api.version),
     ("Computer: %s (#%d)"):format(label, os.getComputerID()),
     ("Screen: %dx%d"):format(width, height),
     ("Monitors: %d%s"):format(#peripherals.monitors, context.api.config.mirror and " mirrored" or " idle"),

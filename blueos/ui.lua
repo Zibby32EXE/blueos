@@ -356,6 +356,14 @@ function Desktop:char(char)
   return false
 end
 
+function Desktop:httpEvent(event, url, payload, response)
+  for _, window in ipairs(self.windows) do
+    if window.app.httpEvent then
+      window.app:httpEvent(self:context(window), event, url, payload, response)
+    end
+  end
+end
+
 function Desktop:mouse(action, button, x, y)
   if action == "click" and y == 1 and x >= 2 and x <= 8 then
     self:open("launcher")

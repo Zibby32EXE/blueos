@@ -1,6 +1,7 @@
 local ui = dofile("/blueos/ui.lua")
 local peripheralService = dofile("/blueos/peripherals.lua")
 local networkService = dofile("/blueos/network.lua")
+local updaterService = dofile("/blueos/updater.lua")
 
 local configPath = "/blueos/data/settings.cfg"
 
@@ -11,12 +12,17 @@ local function loadConfig()
     mirror = true,
     bootChime = true,
     networkNotifications = true,
-    networkBeep = true
+    networkBeep = true,
+    updateUrl = updaterService.DEFAULT_FEED
   }
   if fs.exists(configPath) then
     for line in io.lines(configPath) do
-      local key, value = line:match("^([%w_]+)=(.+)$")
-      if key and (value == "true" or value == "false") then config[key] = value == "true" end
+      local key, value = line:match("^([%w_]+)=(.*)$")
+      if key == "updateUrl" and value ~= "" then
+        config.updateUrl = value
+      elseif key and (value == "true" or value == "false") then
+        config[key] = value == "true"
+      end
     end
   end
   return config
@@ -28,6 +34,7 @@ local function saveConfig(config)
   for _, key in ipairs({"mirror", "bootChime", "networkNotifications", "networkBeep"}) do
     file.write(key .. "=" .. tostring(config[key]) .. "\n")
   end
+  file.write("updateUrl=" .. tostring(config.updateUrl or updaterService.DEFAULT_FEED) .. "\n")
   file.close()
   return true
 end
@@ -35,7 +42,7 @@ end
 local function showBootScreen()
   local screen = ui.Screen.new({term})
   screen:clear(ui.theme.bg)
-  screen:put(2, 3, "BlueOS 1.0.0", ui.C.cyan, ui.C.black)
+  screen:put(2, 3, "BlueOS 1.1.0", ui.C.cyan, ui.C.black)
   screen:put(2, 4, "Graphical OS for ComputerCraft: Tweaked", ui.C.white, ui.C.black)
   screen:put(2, 6, "Starting display and peripherals...", ui.C.lightGray, ui.C.black)
   screen:present()
@@ -53,6 +60,8 @@ local appList = {}
 local api = {
   ui = ui,
   config = config,
+  version = "1.1.0",
+  updater = updaterService,
   networkChannel = networkService.CHANNEL,
   network = network,
   peripherals = hardware,
@@ -101,7 +110,7 @@ function api.refreshPeripherals()
 end
 
 local apps = {}
-for _, name in ipairs({"about", "files", "editor", "chat", "printer", "speaker", "paint", "settings"}) do
+for _, name in ipairs({"about", "files", "editor", "chat", "printer", "speaker", "paint", "settings", "updater"}) do
   local definition = dofile("/blueos/apps/" .. name .. ".lua")
   apps[name] = definition
   table.insert(appList, definition)
@@ -159,6 +168,10 @@ while true do
     desktop:mouse("up", p1, p2, p3)
   elseif event == "modem_message" then
     network:handle(p1, p2, p3, p4, p5)
+  elseif event == "http_success" then
+    desktop:httpEvent("http_success", p1, p2)
+  elseif event == "http_failure" then
+    desktop:httpEvent("http_failure", p1, p2, p3)
   elseif event == "peripheral_attach" or event == "peripheral_detach" then
     api.refreshPeripherals()
   elseif event == "monitor_resize" then

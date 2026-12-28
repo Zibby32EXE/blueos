@@ -1,0 +1,21 @@
+{
+  "version": "1.1.0",
+  "files": [
+    "blueos/apps/about.lua",
+    "blueos/apps/chat.lua",
+    "blueos/apps/editor.lua",
+    "blueos/apps/files.lua",
+    "blueos/apps/launcher.lua",
+    "blueos/apps/paint.lua",
+    "blueos/apps/printer.lua",
+    "blueos/apps/settings.lua",
+    "blueos/apps/speaker.lua",
+    "blueos/apps/updater.lua",
+    "blueos/kernel.lua",
+    "blueos/network.lua",
+    "blueos/peripherals.lua",
+    "blueos/ui.lua",
+    "blueos/updater.lua",
+    "startup.lua"
+  ]
+}

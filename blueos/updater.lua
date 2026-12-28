@@ -1,0 +1,142 @@
+local Updater = {}
+
+Updater.DEFAULT_FEED = "https://raw.githubusercontent.com/Zibby32EXE/blueos/main/blueos-update.json"
+Updater.MAX_MANIFEST_BYTES = 65536
+Updater.MAX_FILE_BYTES = 262144
+Updater.MAX_TOTAL_BYTES = 1048576
+
+local function isDirectory(path)
+  local ok, result = pcall(fs.isDir, path)
+  return ok and result == true
+end
+
+local function ensureDirectory(directory)
+  if directory == "" or directory == "/" or isDirectory(directory) then return true end
+  local parent = fs.getDir(directory)
+  if parent and parent ~= "" and parent ~= directory and not ensureDirectory(parent) then return false end
+  local ok = pcall(fs.makeDir, directory)
+  if not ok then return isDirectory(directory) end
+  return isDirectory(directory)
+end
+
+local function readFile(path)
+  if not fs.exists(path) then return nil end
+  local ok, file = pcall(fs.open, path, "r")
+  if not ok or not file then return nil end
+  local readOk, content = pcall(file.read, "*a")
+  pcall(file.close)
+  if not readOk or type(content) ~= "string" then return nil end
+  return content
+end
+
+local function writeFile(path, content)
+  local directory = fs.getDir(path)
+  if directory and directory ~= "" and not ensureDirectory(directory) then return false end
+  local ok, file = pcall(fs.open, path, "w")
+  if not ok or not file then return false end
+  local writeOk = pcall(file.write, content)
+  pcall(file.close)
+  return writeOk
+end
+
+function Updater.compareVersions(left, right)
+  local function parts(version)
+    local result = {}
+    for part in tostring(version):gmatch("%d+") do
+      table.insert(result, tonumber(part))
+    end
+    return result
+  end
+  local leftParts = parts(left)
+  local rightParts = parts(right)
+  for index = 1, math.max(#leftParts, #rightParts) do
+    local leftPart = leftParts[index] or 0
+    local rightPart = rightParts[index] or 0
+    if leftPart < rightPart then return -1 end
+    if leftPart > rightPart then return 1 end
+  end
+  return 0
+end
+
+function Updater.validPath(path)
+  if type(path) ~= "string" then return false end
+  if not path:match("^[A-Za-z0-9_./-]+%.lua$") then return false end
+  if path:sub(1, 1) == "/" then return false end
+  if path:find("..", 1, true) or path:find("//", 1, true) then return false end
+  return true
+end
+
+function Updater.resolveUrl(feed, path)
+  local base = tostring(feed):match("^(.*/)")
+  if base then return base .. path end
+  return tostring(feed) .. path
+end
+
+function Updater.parseManifest(text)
+  if type(textutils) ~= "table" or type(textutils.unserialiseJSON) ~= "function" then
+    return nil, "JSON API unavailable"
+  end
+  local ok, manifest, err = pcall(textutils.unserialiseJSON, text)
+  if not ok then return nil, tostring(manifest) end
+  if not manifest then return nil, err or "Invalid JSON manifest" end
+  if type(manifest) ~= "table" then return nil, "Manifest must be a JSON object" end
+  if type(manifest.version) ~= "string" or not manifest.version:match("^%d+%.%d+%.%d+") then
+    return nil, "Manifest needs a semantic version"
+  end
+  if type(manifest.files) ~= "table" or #manifest.files == 0 then
+    return nil, "Manifest has no files"
+  end
+  local seen = {}
+  for index, path in ipairs(manifest.files) do
+    if not Updater.validPath(path) then return nil, "Unsafe file path at index " .. tostring(index) end
+    if seen[path] then return nil, "Duplicate file path: " .. path end
+    seen[path] = true
+  end
+  return manifest
+end
+
+function Updater.readResponse(response, maxBytes)
+  if not response then return nil, "Missing HTTP response" end
+  local codeOk, code = pcall(response.getResponseCode)
+  if codeOk and type(code) == "number" and code >= 400 then
+    pcall(response.close)
+    return nil, "HTTP " .. tostring(code)
+  end
+  local ok, body = pcall(response.readAll)
+  pcall(response.close)
+  if not ok or type(body) ~= "string" then return nil, "Could not read HTTP response" end
+  if maxBytes and #body > maxBytes then return nil, "Response exceeds size limit" end
+  return body
+end
+
+function Updater.install(items)
+  local originals = {}
+  for _, item in ipairs(items) do
+    local target = "/" .. item.path
+    if fs.exists(target) then
+      local original = readFile(target)
+      if original == nil then return nil, "Could not read " .. target end
+      originals[item.path] = original
+    else
+      originals[item.path] = false
+    end
+  end
+  for index, item in ipairs(items) do
+    local target = "/" .. item.path
+    if not writeFile(target, item.content) then
+      for rollback = index, 1, -1 do
+        local path = items[rollback].path
+        local original = originals[path]
+        if original == false then
+          pcall(fs.delete, "/" .. path)
+        else
+          writeFile("/" .. path, original)
+        end
+      end
+      return nil, "Could not write " .. target .. "; rollback attempted"
+    end
+  end
+  return true, #items
+end
+
+return Updater
