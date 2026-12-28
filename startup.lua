@@ -1,0 +1,1 @@
+dofile("/blueos/kernel.lua")
