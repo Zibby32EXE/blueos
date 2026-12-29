@@ -1,0 +1,27 @@
+{
+  "version": "1.4.0",
+  "files": [
+    "blueos/apps/about.lua",
+    "blueos/apps/chat.lua",
+    "blueos/apps/editor.lua",
+    "blueos/apps/files.lua",
+    "blueos/apps/launcher.lua",
+    "blueos/apps/lua.lua",
+    "blueos/apps/paint.lua",
+    "blueos/apps/printer.lua",
+    "blueos/apps/server.lua",
+    "blueos/apps/settings.lua",
+    "blueos/apps/shutdown.lua",
+    "blueos/apps/speaker.lua",
+    "blueos/apps/turtle.lua",
+    "blueos/apps/updater.lua",
+    "blueos/kernel.lua",
+    "blueos/logo.lua",
+    "blueos/network.lua",
+    "blueos/peripherals.lua",
+    "blueos/sound.lua",
+    "blueos/ui.lua",
+    "blueos/updater.lua",
+    "startup/blueos.lua"
+  ]
+}
