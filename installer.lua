@@ -1,4 +1,5 @@
 local FEED = "https://raw.githubusercontent.com/Zibby32EXE/blueos/vibe/blueos-7e5d88/blueos-update.json"
+local INSTALLER_VERSION = "1.4.0"
 local MAX_MANIFEST_BYTES = 65536
 local MAX_FILE_BYTES = 262144
 local MAX_TOTAL_BYTES = 1048576
@@ -129,7 +130,7 @@ local function install(items)
   return true, #items
 end
 
-print("BlueOS installer")
+print("BlueOS installer " .. INSTALLER_VERSION)
 print("Feed: " .. FEED)
 local answer = read("Install or update BlueOS? [y/N] ")
 if answer ~= "y" and answer ~= "Y" then
@@ -147,7 +148,17 @@ if not manifest then
   printError(parseErr)
   return
 end
-local required = {["startup/blueos.lua"] = true, ["blueos/kernel.lua"] = true}
+local required = {
+  ["startup/blueos.lua"] = true,
+  ["blueos/kernel.lua"] = true,
+  ["blueos/logo.lua"] = true,
+  ["blueos/apps/shutdown.lua"] = true,
+  ["blueos/apps/editor.lua"] = true,
+  ["blueos/apps/lua.lua"] = true,
+  ["blueos/apps/server.lua"] = true,
+  ["blueos/apps/turtle.lua"] = true,
+  ["blueos/sound.lua"] = true
+}
 for _, path in ipairs(manifest.files) do required[path] = nil end
 if next(required) then
   printError("Manifest is missing required BlueOS core files")
